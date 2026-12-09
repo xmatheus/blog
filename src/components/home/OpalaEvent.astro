@@ -1,0 +1,161 @@
+<!-- Random easter egg: a pixel Opala 1990 (azul Angra) drives in along a grid line, drifts onto the line above/below with tyre smoke, and leaves to the left -->
+<script>
+  const W = 48 // sprite size, shown 1:1
+  const H = 18
+  const GRID = 24 // matches the body background grid
+  const CHANCE = 0.4
+
+  const margin = (window.innerWidth - 1000) / 2
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (!reduced && margin >= 180 && Math.random() < CHANCE) {
+    setTimeout(drive, 2000 + Math.random() * 8000)
+  }
+
+  // rotation frames, preloaded; sizes must match the PNGs
+  const FRAMES = [
+    { src: '/opala.png', w: 48, flip: false },
+    { src: '/opala-34.png', w: 38, flip: false },
+    { src: '/opala-rear.png', w: 26, flip: false },
+    { src: '/opala-34.png', w: 38, flip: true },
+    { src: '/opala.png', w: 48, flip: true },
+  ]
+  FRAMES.forEach((f) => (new Image().src = f.src))
+
+  const easeInOut = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2
+
+  function layer(el: HTMLElement, styles: Partial<CSSStyleDeclaration>) {
+    Object.assign(el.style, { position: 'absolute', pointerEvents: 'none', zIndex: '-1', ...styles })
+    el.setAttribute('aria-hidden', 'true')
+    document.body.append(el)
+    return el
+  }
+
+  function drive() {
+    // wheels ride the grid line just above the "Posts recentes" heading
+    const road = document.querySelector("[data-opala-road]")
+    if (!road) return
+    const line = Math.floor((road.getBoundingClientRect().top + window.scrollY) / GRID) * GRID
+    const top = line - H
+    const car = layer(document.createElement('img'), {
+      left: '0px',
+      top: `${top}px`,
+      height: `${H}px`,
+      imageRendering: 'pixelated',
+      willChange: 'transform',
+    }) as HTMLImageElement
+    car.src = '/opala.png'
+    car.alt = ''
+
+    const dir = Math.random() < 0.5 ? -1 : 1 // -1 = drift to the line above, 1 = below
+    const X1 = Math.max(80, margin * 0.55) // where the handbrake pulls
+    const SLIDE = Math.min(240, margin * 0.45) // how far it slides while rotating
+    const T_IN = 2200 // cruise in
+    const T_DRIFT = 1700 // handbrake 180
+    const T_BURN = 900 // burnout on the spot
+    const EXIT_ACCEL = 900 // px/s²
+
+    const smooth = (t: number) => t * t * (3 - 2 * t)
+    const easeOutQuad = (t: number) => 1 - (1 - t) * (1 - t)
+    // rotates past 180° then settles back: the counter-steer catch
+    const yawCurve = (t: number) => {
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+      return e + 0.07 * Math.sin(Math.PI * t) * Math.max(0, t - 0.55) * 4
+    }
+
+    let x = -W
+    let y = 0
+    let yaw = 0 // body angle on screen (0 = facing right)
+    let exitSpeed = 0
+    let exitT = 0
+    let lastSmoke = 0
+    let last = 0
+    const t0 = performance.now()
+
+    function smoke(now: number, heavy: boolean) {
+      if (now - lastSmoke < (heavy ? 22 : 40)) return
+      lastSmoke = now
+      // rear wheel = behind the car centre along the body axis, at tyre height
+      const cx = x + W / 2
+      const cy = top + y + H / 2
+      const rx = cx - Math.cos(yaw) * (W / 2 - 10)
+      const ry = cy + 6
+      const mark = layer(document.createElement('div'), {
+        left: `${rx - 1}px`, top: `${ry + 2}px`, width: '3px', height: '2px', background: '#3a3a3a',
+      })
+      mark.animate([{ opacity: 0.5 }, { opacity: 0.5, offset: 0.4 }, { opacity: 0 }], { duration: 4500 }).finished.then(() => mark.remove())
+      const size = (heavy ? 8 : 6) + Math.round(Math.random() * 8)
+      const puff = layer(document.createElement('div'), {
+        left: `${rx - size / 2}px`, top: `${ry - size / 2}px`, width: `${size}px`, height: `${size}px`,
+        background: Math.random() < 0.5 ? '#c9c9c9' : '#dedede',
+      })
+      const dx = (Math.random() - 0.5) * 16 - Math.cos(yaw) * 10
+      const rise = 30 + Math.random() * 40
+      puff
+        .animate(
+          [
+            { transform: 'translate(0,0) scale(0.6)', opacity: 0 },
+            { transform: `translate(${dx * 0.2}px, ${-rise * 0.15}px) scale(1)`, opacity: 0.7, offset: 0.12 },
+            { transform: `translate(${dx}px, ${-rise}px) scale(${2.2 + Math.random()})`, opacity: 0 },
+          ],
+          { duration: 1400 + Math.random() * 900, easing: 'cubic-bezier(.15,.55,.35,1)' },
+        )
+        .finished.then(() => puff.remove())
+    }
+
+    function frame(now: number) {
+      const t = now - t0
+      const dt = Math.min((now - (last || now)) / 1000, 1 / 30)
+      last = now
+
+      if (t < T_IN) {
+        // cruise in along the line, lifting off at the end
+        x = -W + (X1 + W) * easeOutQuad(t / T_IN)
+        y = 0
+        yaw = 0
+      } else if (t < T_IN + T_DRIFT) {
+        // handbrake 180: keeps sliding forward while the body swings round onto the next line
+        const p = (t - T_IN) / T_DRIFT
+        x = X1 + SLIDE * easeOutQuad(p)
+        y = dir * GRID * smooth(Math.min(1, p * 1.15))
+        yaw = Math.PI * yawCurve(p)
+        smoke(now, true)
+      } else if (t < T_IN + T_DRIFT + T_BURN) {
+        // burnout: wheels spinning, body shaking a little
+        const k = (t - T_IN - T_DRIFT) / T_BURN
+        x = X1 + SLIDE + Math.sin(t / 18) * 0.6
+        y = dir * GRID + Math.sin(t / 23) * 0.4
+        yaw = Math.PI + 0.06 * Math.sin(t / 40) * (1 - k)
+        smoke(now, true)
+      } else {
+        // launch to the left with a fishtail that dies out
+        exitT += dt
+        exitSpeed += EXIT_ACCEL * dt
+        x -= exitSpeed * dt
+        y = dir * GRID
+        yaw = Math.PI + 0.25 * Math.sin(exitT * 11) * Math.exp(-exitT * 2.5)
+        if (exitT < 0.8) smoke(now, exitT < 0.35)
+      }
+
+      // side view: the drift is shown by swapping sprites (tail swings toward the camera), not by rotating the image
+      // A small nose-up/down pitch sells the weight transfer.
+      // going to the line above = farther away (smaller), below = closer
+      // pick the sprite for the current heading (side → 3/4 rear → rear → 3/4 rear → side, tail swinging toward the camera, mirrored past 90°)
+      const deg = ((yaw * 180) / Math.PI + 360) % 360
+      const f = deg < 22 || deg > 338 ? FRAMES[0] : deg < 67 ? FRAMES[1] : deg < 113 ? FRAMES[2] : deg < 158 ? FRAMES[3] : FRAMES[4]
+      if (car.dataset.f !== f.src + f.flip) {
+        car.dataset.f = f.src + f.flip
+        car.src = f.src
+        car.style.width = `${f.w}px`
+        car.style.marginLeft = `${(W - f.w) / 2}px`
+      }
+      const depth = 1 + (y / GRID) * 0.25
+      const pitch = t < T_IN ? 0 : t < T_IN + T_DRIFT + T_BURN ? -0.05 * Math.cos(yaw) : 0.04
+      car.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${depth}) scaleX(${f.flip ? -1 : 1}) rotateZ(${pitch}rad)`
+
+      if (t > T_IN + T_DRIFT && x < -W - 20) car.remove()
+      else requestAnimationFrame(frame)
+    }
+    requestAnimationFrame(frame)
+  }
+</script>

@@ -1,5 +1,5 @@
 ---
-import { formatLongDate } from '@/lib/date'
+import { formatShortDate } from '@/lib/date'
 
 interface Props {
   title: string
@@ -11,16 +11,12 @@ interface Props {
 const { title, summary, createdAt, timeToRead } = Astro.props
 ---
 
-<header class="flex flex-col gap-3 animate-in delay-1">
-  <h1 class="text-2xl font-semibold tracking-tight leading-tight text-pretty">
-    {title}
-  </h1>
-  <p class="text-secondary-color leading-relaxed text-pretty">
-    {summary}
-  </p>
-  <div class="flex items-center gap-3 text-sm text-quaternary-color">
-    <time datetime={createdAt}>{formatLongDate(createdAt)}</time>
-    <span>&middot;</span>
-    <span>{timeToRead}</span>
+<header class="flex flex-col gap-4 animate-in delay-1">
+  <div class="flex flex-wrap gap-x-3 text-[13px] text-muted">
+    <time datetime={createdAt}>{formatShortDate(createdAt)}</time>
+    <span aria-hidden="true">·</span>
+    <span>{timeToRead} de leitura</span>
   </div>
+  <h1 class="font-pixel text-[clamp(44px,7vw,64px)] font-normal leading-[0.95] text-pretty">{title}</h1>
+  <p class="text-body text-pretty">{summary}</p>
 </header>

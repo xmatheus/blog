@@ -52,12 +52,12 @@ const jsonLd = [
 >
   <article class="flex flex-col gap-8">
     <div class="animate-in">
-      <BackLink><span>Voltar</span></BackLink>
+      <BackLink>voltar</BackLink>
     </div>
 
     <PostHeader title={title} summary={summary} createdAt={createdAt} timeToRead={timeToRead(post)} />
 
-    <div class="prose-custom animate-in delay-2">
+    <div class="prose-custom border-t-[3px] border-ink pt-8 animate-in delay-2">
       <Content />
     </div>
   </article>

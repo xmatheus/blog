@@ -21,16 +21,4 @@ export const AUTHOR = {
   dribbble: 'https://dribbble.com/xmatheus',
 }
 
-export const SKILLS = ['JavaScript', 'TypeScript', 'React', 'Node.js', 'Python', 'C']
-
-export const SOCIAL_LINKS = [
-  { href: AUTHOR.github, icon: 'github', label: 'GitHub' },
-  { href: AUTHOR.instagram, icon: 'instagram', label: 'Instagram' },
-  { href: `mailto:${AUTHOR.email}`, icon: 'mail', label: 'Email' },
-  { href: AUTHOR.dribbble, icon: 'dribbble', label: 'Dribbble' },
-] as const
-
-export const NAV_LINKS = [
-  { href: '/', label: 'Blog', external: false },
-  { href: AUTHOR.github, label: 'GitHub', external: true },
-]
+export const NAV_LINKS = [{ href: AUTHOR.github, label: 'github', external: true }]

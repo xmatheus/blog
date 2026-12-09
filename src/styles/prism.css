@@ -1,4 +1,4 @@
-/* ========== Dracula Syntax Highlighting ========== */
+/* ========== Syntax Highlighting (dark block on paper) ========== */
 
 :root {
   --prism-bg: #1e1e2e;
@@ -31,20 +31,16 @@ pre[class*='language-'] {
 }
 
 pre[class*='language-'] {
-  border-radius: 12px;
+  border-radius: 0;
   padding: 1.25em 1.5em;
   margin: 1.5em 0;
   overflow: auto;
-  border: 1px solid var(--color-border);
-}
-
-:root.light pre[class*='language-'] {
-  border-color: var(--color-border-light);
+  border: 3px solid var(--color-ink);
+  box-shadow: 6px 6px 0 var(--color-ink);
 }
 
 :not(pre) > code[class*='language-'] {
   padding: 0.2em 0.4em;
-  border-radius: 6px;
   white-space: normal;
 }
 
