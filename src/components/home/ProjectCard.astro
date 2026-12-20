@@ -1,0 +1,21 @@
+---
+import type { PROJECTS } from '@/config/site'
+
+interface Props {
+  project: (typeof PROJECTS)[number]
+}
+
+const { name, description, href, image, icon } = Astro.props.project
+---
+
+<a href={href} target="_blank" rel="noopener" class="sticker flex flex-col text-ink hover:text-ink">
+  <img src={image} alt={`Tela do ${name}`} width="960" height="600" loading="lazy" class="aspect-[16/10] w-full border-b-[3px] border-ink" />
+  <div class="flex flex-col gap-3 p-5">
+    <div class="flex items-center gap-3">
+      <img src={icon} alt="" width="40" height="40" class="size-10 shrink-0 border-2 border-ink" />
+      <h3 class="min-w-0 flex-1 truncate font-pixel text-[30px] font-normal leading-none">{name}</h3>
+      <span aria-hidden="true" class="font-pixel text-3xl leading-none">→</span>
+    </div>
+    <p class="m-0 min-h-[2.75em] text-[13px] leading-snug text-muted">{description}</p>
+  </div>
+</a>

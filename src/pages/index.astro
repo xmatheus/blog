@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import Hero from '@/components/home/Hero.astro'
+import ProjectCard from '@/components/home/ProjectCard.astro'
 import PostCard from '@/components/home/PostCard.astro'
 import OpalaEvent from '@/components/home/OpalaEvent.astro'
 import { getAllPosts } from '@/lib/posts'
-import { SITE } from '@/config/site'
+import { SITE, PROJECTS } from '@/config/site'
 
 const posts = await getAllPosts()
 
@@ -20,6 +21,13 @@ const breadcrumb = {
     <Hero />
 
     <section class="flex flex-col gap-6 animate-in delay-1">
+      <h2 class="border-b-[3px] border-ink pb-3 font-pixel text-5xl font-normal leading-none">Meus projetos</h2>
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-7">
+        {PROJECTS.map(project => <ProjectCard project={project} />)}
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-6 animate-in delay-2">
       <h2 data-opala-road class="border-b-[3px] border-ink pb-3 font-pixel text-5xl font-normal leading-none">Posts recentes</h2>
       <div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-7">
         {posts.map(post => <PostCard post={post} />)}

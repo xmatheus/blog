@@ -22,3 +22,27 @@ export const AUTHOR = {
 }
 
 export const NAV_LINKS = [{ href: AUTHOR.github, label: 'github', external: true }]
+
+export const PROJECTS = [
+  {
+    name: 'ibid',
+    description: 'App de notas que organiza cada nota no projeto certo',
+    href: 'https://github.com/xmatheus/ibid',
+    image: '/content/projetos/ibid.webp',
+    icon: '/content/projetos/ibid.svg',
+  },
+  {
+    name: 'Dr. Leilão',
+    description: 'Busca de imóveis de leilão da Caixa, com alertas por email',
+    href: 'https://drleilao.com',
+    image: '/content/projetos/dr-leilao.webp',
+    icon: '/content/projetos/dr-leilao.svg',
+  },
+  {
+    name: 'Barra Turismo',
+    description: 'Guia de turismo de Barra do Garças, MT',
+    href: 'https://barraturismo.com',
+    image: '/content/projetos/barra-turismo.webp',
+    icon: '/content/projetos/barra-turismo.svg',
+  },
+]
