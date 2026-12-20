@@ -8,7 +8,7 @@ createdAt: '2026-12-09'
 
 ## De novo?
 
-Em março eu [reescrevi o blog de Next.js 12 para 16](/blog/redraw-do-blog-nextjs-16). Em setembro reescrevi de novo, agora em **Astro 7**, e mudei a hospedagem para **Cloudflare Workers**. Depois veio um layout novo, que chamei de "Caderno pixel".
+Em março eu reescrevi o blog de Next.js 12 para 16. Em setembro reescrevi de novo, agora em **Astro 7**, e mudei a hospedagem para **Cloudflare Workers**. Depois veio um layout novo, que chamei de "Caderno pixel".
 
 O motivo é que o blog tem cinco posts em Markdown e nenhuma tela interativa. Mesmo assim, toda página carregava React, o runtime do App Router e o payload dos Server Components. O único código de cliente que eu tinha escrito era o botão de tema, o menu mobile e um componente que rodava o Prism no navegador para colorir os blocos de código.
 
